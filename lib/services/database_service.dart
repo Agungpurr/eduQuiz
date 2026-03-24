@@ -19,185 +19,78 @@ class DatabaseService {
   }
 
   Future<Database> _initDb() async {
-    final path = join(await getDatabasesPath(), 'eduquiz.db');
-    return openDatabase(
-      path,
-      version: 1,
-      onCreate: _onCreate,
-    );
+    final path = join(await getDatabasesPath(), 'eduquiz_v2.db');
+    return openDatabase(path, version: 1, onCreate: _onCreate);
   }
 
   Future<void> _onCreate(Database db, int version) async {
-    // Users table
     await db.execute('''
       CREATE TABLE users (
-        id TEXT PRIMARY KEY,
-        nama TEXT NOT NULL,
-        username TEXT UNIQUE NOT NULL,
-        password TEXT NOT NULL,
-        role TEXT NOT NULL,
-        kelas TEXT,
-        no_absen TEXT,
+        id TEXT PRIMARY KEY, nama TEXT NOT NULL, username TEXT UNIQUE NOT NULL,
+        password TEXT NOT NULL, role TEXT NOT NULL, kelas TEXT, no_absen TEXT,
+        xp INTEGER DEFAULT 0, streak INTEGER DEFAULT 0, hearts INTEGER DEFAULT 4,
         created_at INTEGER NOT NULL
       )
     ''');
-
-    // Soal table
     await db.execute('''
       CREATE TABLE soal (
-        id TEXT PRIMARY KEY,
-        pertanyaan TEXT NOT NULL,
-        pilihan_a TEXT NOT NULL,
-        pilihan_b TEXT NOT NULL,
-        pilihan_c TEXT NOT NULL,
-        pilihan_d TEXT NOT NULL,
-        jawaban_benar INTEGER NOT NULL,
-        mapel TEXT NOT NULL,
-        kelas TEXT NOT NULL,
-        tingkat TEXT NOT NULL,
-        poin INTEGER NOT NULL,
+        id TEXT PRIMARY KEY, pertanyaan TEXT NOT NULL,
+        pilihan_a TEXT NOT NULL, pilihan_b TEXT NOT NULL,
+        pilihan_c TEXT NOT NULL, pilihan_d TEXT NOT NULL,
+        jawaban_benar INTEGER NOT NULL, mapel TEXT NOT NULL,
+        kelas TEXT NOT NULL, tingkat TEXT NOT NULL, poin INTEGER NOT NULL,
         created_at INTEGER NOT NULL
       )
     ''');
-
-    // Aturan table
     await db.execute('''
       CREATE TABLE aturan (
-        id TEXT PRIMARY KEY,
-        kelas TEXT NOT NULL,
-        mapel TEXT NOT NULL,
-        jumlah_soal INTEGER NOT NULL DEFAULT 10,
-        durasi_menit INTEGER NOT NULL DEFAULT 30,
+        id TEXT PRIMARY KEY, kelas TEXT NOT NULL, mapel TEXT NOT NULL,
+        jumlah_soal INTEGER NOT NULL DEFAULT 5,
+        durasi_menit INTEGER NOT NULL DEFAULT 15,
         min_poin INTEGER NOT NULL DEFAULT 60,
         acak INTEGER NOT NULL DEFAULT 1,
         updated_at INTEGER NOT NULL,
         UNIQUE(kelas, mapel)
       )
     ''');
-
-    // Hasil table
     await db.execute('''
       CREATE TABLE hasil (
-        id TEXT PRIMARY KEY,
-        siswa_id TEXT NOT NULL,
-        siswa_nama TEXT NOT NULL,
-        siswa_kelas TEXT NOT NULL,
-        mapel TEXT NOT NULL,
-        total_soal INTEGER NOT NULL,
-        jawaban_benar INTEGER NOT NULL,
-        total_poin INTEGER NOT NULL,
-        maksimal_poin INTEGER NOT NULL,
-        durasi_detik INTEGER NOT NULL,
-        selesai_at INTEGER NOT NULL
+        id TEXT PRIMARY KEY, siswa_id TEXT NOT NULL, siswa_nama TEXT NOT NULL,
+        siswa_kelas TEXT NOT NULL, mapel TEXT NOT NULL,
+        total_soal INTEGER NOT NULL, jawaban_benar INTEGER NOT NULL,
+        total_poin INTEGER NOT NULL, maksimal_poin INTEGER NOT NULL,
+        durasi_detik INTEGER NOT NULL, selesai_at INTEGER NOT NULL
       )
     ''');
-
-    // Detail jawaban table
     await db.execute('''
       CREATE TABLE detail_jawaban (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        hasil_id TEXT NOT NULL,
-        soal_id TEXT NOT NULL,
-        pertanyaan TEXT NOT NULL,
-        jawaban_siswa TEXT NOT NULL,
-        jawaban_benar TEXT NOT NULL,
-        benar INTEGER NOT NULL,
-        poin INTEGER NOT NULL
+        id INTEGER PRIMARY KEY AUTOINCREMENT, hasil_id TEXT NOT NULL,
+        soal_id TEXT NOT NULL, pertanyaan TEXT NOT NULL,
+        jawaban_siswa TEXT NOT NULL, jawaban_benar TEXT NOT NULL,
+        benar INTEGER NOT NULL, poin INTEGER NOT NULL
       )
     ''');
 
-    // Seed default guru account
+    // Seed guru
     await db.insert('users', {
       'id': _uuid.v4(),
       'nama': 'Guru Admin',
       'username': 'guru',
       'password': 'guru123',
       'role': 'guru',
-      'kelas': null,
-      'no_absen': null,
+      'xp': 0,
+      'streak': 0,
+      'hearts': 4,
       'created_at': DateTime.now().millisecondsSinceEpoch,
     });
 
-    // Seed some default soal
     await _seedSoal(db);
     await _seedAturan(db);
   }
 
   Future<void> _seedSoal(Database db) async {
+    final now = DateTime.now().millisecondsSinceEpoch;
     final soalList = [
-      // Matematika Kelas 4
-      {
-        'id': _uuid.v4(),
-        'pertanyaan': '24 × 5 = ...',
-        'pilihan_a': '100',
-        'pilihan_b': '110',
-        'pilihan_c': '120',
-        'pilihan_d': '130',
-        'jawaban_benar': 2,
-        'mapel': 'Matematika',
-        'kelas': '4',
-        'tingkat': 'sedang',
-        'poin': 10,
-        'created_at': DateTime.now().millisecondsSinceEpoch,
-      },
-      {
-        'id': _uuid.v4(),
-        'pertanyaan': 'Berapa hasil dari 48 ÷ 6?',
-        'pilihan_a': '6',
-        'pilihan_b': '7',
-        'pilihan_c': '8',
-        'pilihan_d': '9',
-        'jawaban_benar': 2,
-        'mapel': 'Matematika',
-        'kelas': '4',
-        'tingkat': 'mudah',
-        'poin': 10,
-        'created_at': DateTime.now().millisecondsSinceEpoch,
-      },
-      {
-        'id': _uuid.v4(),
-        'pertanyaan': 'Pecahan 3/4 sama dengan ...',
-        'pilihan_a': '0,5',
-        'pilihan_b': '0,6',
-        'pilihan_c': '0,75',
-        'pilihan_d': '0,8',
-        'jawaban_benar': 2,
-        'mapel': 'Matematika',
-        'kelas': '4',
-        'tingkat': 'sedang',
-        'poin': 10,
-        'created_at': DateTime.now().millisecondsSinceEpoch,
-      },
-      // IPA Kelas 4
-      {
-        'id': _uuid.v4(),
-        'pertanyaan': 'Hewan yang berkembang biak dengan bertelur disebut ...',
-        'pilihan_a': 'Vivipar',
-        'pilihan_b': 'Ovipar',
-        'pilihan_c': 'Ovovivipar',
-        'pilihan_d': 'Uniseluler',
-        'jawaban_benar': 1,
-        'mapel': 'IPA',
-        'kelas': '4',
-        'tingkat': 'mudah',
-        'poin': 10,
-        'created_at': DateTime.now().millisecondsSinceEpoch,
-      },
-      {
-        'id': _uuid.v4(),
-        'pertanyaan': 'Bagian tumbuhan yang berfungsi menyerap air adalah ...',
-        'pilihan_a': 'Daun',
-        'pilihan_b': 'Batang',
-        'pilihan_c': 'Akar',
-        'pilihan_d': 'Bunga',
-        'jawaban_benar': 2,
-        'mapel': 'IPA',
-        'kelas': '4',
-        'tingkat': 'mudah',
-        'poin': 10,
-        'created_at': DateTime.now().millisecondsSinceEpoch,
-      },
-      // Matematika Kelas 5
       {
         'id': _uuid.v4(),
         'pertanyaan': 'FPB dari 24 dan 36 adalah ...',
@@ -209,22 +102,8 @@ class DatabaseService {
         'mapel': 'Matematika',
         'kelas': '5',
         'tingkat': 'sedang',
-        'poin': 10,
-        'created_at': DateTime.now().millisecondsSinceEpoch,
-      },
-      {
-        'id': _uuid.v4(),
-        'pertanyaan': 'KPK dari 4 dan 6 adalah ...',
-        'pilihan_a': '12',
-        'pilihan_b': '18',
-        'pilihan_c': '24',
-        'pilihan_d': '36',
-        'jawaban_benar': 0,
-        'mapel': 'Matematika',
-        'kelas': '5',
-        'tingkat': 'sedang',
-        'poin': 10,
-        'created_at': DateTime.now().millisecondsSinceEpoch,
+        'poin': 15,
+        'created_at': now
       },
       {
         'id': _uuid.v4(),
@@ -238,41 +117,81 @@ class DatabaseService {
         'kelas': '5',
         'tingkat': 'mudah',
         'poin': 10,
-        'created_at': DateTime.now().millisecondsSinceEpoch,
+        'created_at': now
       },
-      // IPA Kelas 5
       {
         'id': _uuid.v4(),
-        'pertanyaan': 'Proses fotosintesis menghasilkan ...',
-        'pilihan_a': 'CO2 dan Air',
-        'pilihan_b': 'O2 dan Glukosa',
-        'pilihan_c': 'N2 dan Glukosa',
-        'pilihan_d': 'H2 dan Oksigen',
-        'jawaban_benar': 1,
-        'mapel': 'IPA',
+        'pertanyaan': 'KPK dari 4 dan 6 adalah ...',
+        'pilihan_a': '12',
+        'pilihan_b': '18',
+        'pilihan_c': '24',
+        'pilihan_d': '36',
+        'jawaban_benar': 0,
+        'mapel': 'Matematika',
         'kelas': '5',
         'tingkat': 'sedang',
-        'poin': 10,
-        'created_at': DateTime.now().millisecondsSinceEpoch,
+        'poin': 15,
+        'created_at': now
       },
       {
         'id': _uuid.v4(),
-        'pertanyaan': 'Planet terdekat dengan matahari adalah ...',
-        'pilihan_a': 'Venus',
-        'pilihan_b': 'Bumi',
-        'pilihan_c': 'Merkurius',
-        'pilihan_d': 'Mars',
+        'pertanyaan': '0,75 jika diubah ke pecahan menjadi ...',
+        'pilihan_a': '1/2',
+        'pilihan_b': '2/3',
+        'pilihan_c': '3/4',
+        'pilihan_d': '4/5',
         'jawaban_benar': 2,
-        'mapel': 'IPA',
+        'mapel': 'Matematika',
         'kelas': '5',
+        'tingkat': 'sedang',
+        'poin': 15,
+        'created_at': now
+      },
+      {
+        'id': _uuid.v4(),
+        'pertanyaan': 'Hasil dari 125 ÷ 5 × 2 adalah ...',
+        'pilihan_a': '25',
+        'pilihan_b': '50',
+        'pilihan_c': '100',
+        'pilihan_d': '125',
+        'jawaban_benar': 1,
+        'mapel': 'Matematika',
+        'kelas': '5',
+        'tingkat': 'sulit',
+        'poin': 20,
+        'created_at': now
+      },
+      {
+        'id': _uuid.v4(),
+        'pertanyaan': '24 × 5 = ...',
+        'pilihan_a': '100',
+        'pilihan_b': '110',
+        'pilihan_c': '120',
+        'pilihan_d': '130',
+        'jawaban_benar': 2,
+        'mapel': 'Matematika',
+        'kelas': '4',
+        'tingkat': 'sedang',
+        'poin': 15,
+        'created_at': now
+      },
+      {
+        'id': _uuid.v4(),
+        'pertanyaan': '48 ÷ 6 = ...',
+        'pilihan_a': '6',
+        'pilihan_b': '7',
+        'pilihan_c': '8',
+        'pilihan_d': '9',
+        'jawaban_benar': 2,
+        'mapel': 'Matematika',
+        'kelas': '4',
         'tingkat': 'mudah',
         'poin': 10,
-        'created_at': DateTime.now().millisecondsSinceEpoch,
+        'created_at': now
       },
-      // Matematika Kelas 6
       {
         'id': _uuid.v4(),
-        'pertanyaan': 'Volume kubus dengan rusuk 5 cm adalah ...',
+        'pertanyaan': 'Volume kubus rusuk 5 cm adalah ...',
         'pilihan_a': '25 cm³',
         'pilihan_b': '75 cm³',
         'pilihan_c': '100 cm³',
@@ -281,8 +200,8 @@ class DatabaseService {
         'mapel': 'Matematika',
         'kelas': '6',
         'tingkat': 'sedang',
-        'poin': 10,
-        'created_at': DateTime.now().millisecondsSinceEpoch,
+        'poin': 15,
+        'created_at': now
       },
       {
         'id': _uuid.v4(),
@@ -296,12 +215,67 @@ class DatabaseService {
         'kelas': '6',
         'tingkat': 'mudah',
         'poin': 10,
-        'created_at': DateTime.now().millisecondsSinceEpoch,
+        'created_at': now
       },
-      // IPA Kelas 6
       {
         'id': _uuid.v4(),
-        'pertanyaan': 'Sistem peredaran darah manusia terdiri dari ...',
+        'pertanyaan': 'Proses fotosintesis menghasilkan ...',
+        'pilihan_a': 'CO₂ dan Air',
+        'pilihan_b': 'O₂ dan Glukosa',
+        'pilihan_c': 'N₂ dan Glukosa',
+        'pilihan_d': 'H₂ dan Oksigen',
+        'jawaban_benar': 1,
+        'mapel': 'IPA',
+        'kelas': '5',
+        'tingkat': 'sedang',
+        'poin': 15,
+        'created_at': now
+      },
+      {
+        'id': _uuid.v4(),
+        'pertanyaan': 'Planet terdekat dengan matahari adalah ...',
+        'pilihan_a': 'Venus',
+        'pilihan_b': 'Bumi',
+        'pilihan_c': 'Merkurius',
+        'pilihan_d': 'Mars',
+        'jawaban_benar': 2,
+        'mapel': 'IPA',
+        'kelas': '5',
+        'tingkat': 'mudah',
+        'poin': 10,
+        'created_at': now
+      },
+      {
+        'id': _uuid.v4(),
+        'pertanyaan': 'Hewan yang berkembang biak dengan bertelur disebut ...',
+        'pilihan_a': 'Vivipar',
+        'pilihan_b': 'Ovipar',
+        'pilihan_c': 'Ovovivipar',
+        'pilihan_d': 'Uniseluler',
+        'jawaban_benar': 1,
+        'mapel': 'IPA',
+        'kelas': '4',
+        'tingkat': 'mudah',
+        'poin': 10,
+        'created_at': now
+      },
+      {
+        'id': _uuid.v4(),
+        'pertanyaan': 'Bagian tumbuhan yang menyerap air adalah ...',
+        'pilihan_a': 'Daun',
+        'pilihan_b': 'Batang',
+        'pilihan_c': 'Akar',
+        'pilihan_d': 'Bunga',
+        'jawaban_benar': 2,
+        'mapel': 'IPA',
+        'kelas': '4',
+        'tingkat': 'mudah',
+        'poin': 10,
+        'created_at': now
+      },
+      {
+        'id': _uuid.v4(),
+        'pertanyaan': 'Sistem peredaran darah terdiri dari ...',
         'pilihan_a': 'Jantung dan Paru-paru',
         'pilihan_b': 'Jantung, Pembuluh Darah, dan Darah',
         'pilihan_c': 'Ginjal dan Hati',
@@ -310,21 +284,129 @@ class DatabaseService {
         'mapel': 'IPA',
         'kelas': '6',
         'tingkat': 'sedang',
+        'poin': 15,
+        'created_at': now
+      },
+      {
+        'id': _uuid.v4(),
+        'pertanyaan': 'Ibu kota negara Indonesia adalah ...',
+        'pilihan_a': 'Surabaya',
+        'pilihan_b': 'Bandung',
+        'pilihan_c': 'Jakarta',
+        'pilihan_d': 'Medan',
+        'jawaban_benar': 2,
+        'mapel': 'IPS',
+        'kelas': '4',
+        'tingkat': 'mudah',
         'poin': 10,
-        'created_at': DateTime.now().millisecondsSinceEpoch,
+        'created_at': now
+      },
+      {
+        'id': _uuid.v4(),
+        'pertanyaan': 'Proklamasi kemerdekaan Indonesia pada tanggal ...',
+        'pilihan_a': '16 Agustus 1945',
+        'pilihan_b': '17 Agustus 1945',
+        'pilihan_c': '18 Agustus 1945',
+        'pilihan_d': '19 Agustus 1945',
+        'jawaban_benar': 1,
+        'mapel': 'IPS',
+        'kelas': '5',
+        'tingkat': 'sedang',
+        'poin': 15,
+        'created_at': now
+      },
+      {
+        'id': _uuid.v4(),
+        'pertanyaan': 'Suku Dayak berasal dari pulau ...',
+        'pilihan_a': 'Sumatera',
+        'pilihan_b': 'Jawa',
+        'pilihan_c': 'Kalimantan',
+        'pilihan_d': 'Sulawesi',
+        'jawaban_benar': 2,
+        'mapel': 'IPS',
+        'kelas': '5',
+        'tingkat': 'mudah',
+        'poin': 10,
+        'created_at': now
+      },
+      {
+        'id': _uuid.v4(),
+        'pertanyaan': 'Ki Hajar Dewantara adalah tokoh ...',
+        'pilihan_a': 'Politik',
+        'pilihan_b': 'Pendidikan',
+        'pilihan_c': 'Militer',
+        'pilihan_d': 'Seni',
+        'jawaban_benar': 1,
+        'mapel': 'IPS',
+        'kelas': '6',
+        'tingkat': 'sedang',
+        'poin': 15,
+        'created_at': now
+      },
+      {
+        'id': _uuid.v4(),
+        'pertanyaan': 'Sinonim dari kata "bagus" adalah ...',
+        'pilihan_a': 'Jelek',
+        'pilihan_b': 'Indah',
+        'pilihan_c': 'Kotor',
+        'pilihan_d': 'Kusam',
+        'jawaban_benar': 1,
+        'mapel': 'B.Indonesia',
+        'kelas': '4',
+        'tingkat': 'mudah',
+        'poin': 10,
+        'created_at': now
+      },
+      {
+        'id': _uuid.v4(),
+        'pertanyaan': 'Antonim dari kata "tinggi" adalah ...',
+        'pilihan_a': 'Besar',
+        'pilihan_b': 'Lebar',
+        'pilihan_c': 'Pendek',
+        'pilihan_d': 'Panjang',
+        'jawaban_benar': 2,
+        'mapel': 'B.Indonesia',
+        'kelas': '4',
+        'tingkat': 'mudah',
+        'poin': 10,
+        'created_at': now
+      },
+      {
+        'id': _uuid.v4(),
+        'pertanyaan':
+            'Paragraf dengan gagasan utama di awal disebut paragraf ...',
+        'pilihan_a': 'Induktif',
+        'pilihan_b': 'Deduktif',
+        'pilihan_c': 'Campuran',
+        'pilihan_d': 'Deskriptif',
+        'jawaban_benar': 1,
+        'mapel': 'B.Indonesia',
+        'kelas': '5',
+        'tingkat': 'sulit',
+        'poin': 20,
+        'created_at': now
+      },
+      {
+        'id': _uuid.v4(),
+        'pertanyaan': 'Tanda baca akhir kalimat tanya adalah ...',
+        'pilihan_a': 'Titik (.)',
+        'pilihan_b': 'Koma (,)',
+        'pilihan_c': 'Seru (!)',
+        'pilihan_d': 'Tanya (?)',
+        'jawaban_benar': 3,
+        'mapel': 'B.Indonesia',
+        'kelas': '5',
+        'tingkat': 'mudah',
+        'poin': 10,
+        'created_at': now
       },
     ];
-
-    for (var soal in soalList) {
-      await db.insert('soal', soal);
-    }
+    for (final s in soalList) await db.insert('soal', s);
   }
 
   Future<void> _seedAturan(Database db) async {
-    final mapel = ['Matematika', 'IPA', 'IPS', 'B.Indonesia', 'B.Inggris'];
-    final kelas = ['4', '5', '6'];
-    for (var k in kelas) {
-      for (var m in mapel) {
+    for (final k in ['4', '5', '6']) {
+      for (final m in ['Matematika', 'IPA', 'IPS', 'B.Indonesia']) {
         await db.insert('aturan', {
           'id': _uuid.v4(),
           'kelas': k,
@@ -339,231 +421,156 @@ class DatabaseService {
     }
   }
 
-  // ===== USER METHODS =====
+  // ══ USER ══
   Future<UserModel?> login(String username, String password) async {
-    final database = await db;
-    final result = await database.query(
-      'users',
-      where: 'username = ? AND password = ?',
-      whereArgs: [username, password],
-    );
-    if (result.isEmpty) return null;
-    return UserModel.fromMap(result.first);
+    final d = await db;
+    final r = await d.query('users',
+        where: 'username=? AND password=?', whereArgs: [username, password]);
+    return r.isEmpty ? null : UserModel.fromMap(r.first);
   }
 
   Future<List<UserModel>> getAllSiswa() async {
-    final database = await db;
-    final result = await database.query(
-      'users',
-      where: 'role = ?',
-      whereArgs: ['siswa'],
-      orderBy: 'kelas ASC, no_absen ASC',
-    );
-    return result.map((e) => UserModel.fromMap(e)).toList();
+    final d = await db;
+    final r = await d.query('users',
+        where: 'role=?',
+        whereArgs: ['siswa'],
+        orderBy: 'kelas ASC, no_absen ASC');
+    return r.map(UserModel.fromMap).toList();
   }
 
-  Future<List<UserModel>> getSiswaByKelas(String kelas) async {
-    final database = await db;
-    final result = await database.query(
-      'users',
-      where: 'role = ? AND kelas = ?',
-      whereArgs: ['siswa', kelas],
-      orderBy: 'no_absen ASC',
-    );
-    return result.map((e) => UserModel.fromMap(e)).toList();
-  }
-
-  Future<String> addSiswa(UserModel user) async {
-    final database = await db;
-    await database.insert('users', user.toMap());
-    return user.id;
-  }
-
-  Future<void> updateSiswa(UserModel user) async {
-    final database = await db;
-    await database.update(
-      'users',
-      user.toMap(),
-      where: 'id = ?',
-      whereArgs: [user.id],
-    );
-  }
-
-  Future<void> deleteSiswa(String id) async {
-    final database = await db;
-    await database.delete('users', where: 'id = ?', whereArgs: [id]);
-  }
+  Future<void> addSiswa(UserModel u) async =>
+      (await db).insert('users', u.toMap());
+  Future<void> updateSiswa(UserModel u) async =>
+      (await db).update('users', u.toMap(), where: 'id=?', whereArgs: [u.id]);
+  Future<void> deleteSiswa(String id) async =>
+      (await db).delete('users', where: 'id=?', whereArgs: [id]);
 
   Future<bool> isUsernameExist(String username, {String? excludeId}) async {
-    final database = await db;
-    final result = await database.query(
-      'users',
-      where: excludeId != null ? 'username = ? AND id != ?' : 'username = ?',
-      whereArgs: excludeId != null ? [username, excludeId] : [username],
-    );
-    return result.isNotEmpty;
+    final d = await db;
+    final r = await d.query('users',
+        where: excludeId != null ? 'username=? AND id!=?' : 'username=?',
+        whereArgs: excludeId != null ? [username, excludeId] : [username]);
+    return r.isNotEmpty;
   }
 
-  // ===== SOAL METHODS =====
+  Future<void> updateUserStats(String id,
+      {int? xp, int? streak, int? hearts}) async {
+    final d = await db;
+    final updates = <String, dynamic>{};
+    if (xp != null) updates['xp'] = xp;
+    if (streak != null) updates['streak'] = streak;
+    if (hearts != null) updates['hearts'] = hearts;
+    if (updates.isNotEmpty)
+      await d.update('users', updates, where: 'id=?', whereArgs: [id]);
+  }
+
+  // ══ SOAL ══
   Future<List<SoalModel>> getAllSoal({String? kelas, String? mapel}) async {
-    final database = await db;
+    final d = await db;
     String? where;
-    List<String>? whereArgs;
-
+    List<String>? args;
     if (kelas != null && mapel != null) {
-      where = 'kelas = ? AND mapel = ?';
-      whereArgs = [kelas, mapel];
+      where = 'kelas=? AND mapel=?';
+      args = [kelas, mapel];
     } else if (kelas != null) {
-      where = 'kelas = ?';
-      whereArgs = [kelas];
+      where = 'kelas=?';
+      args = [kelas];
     } else if (mapel != null) {
-      where = 'mapel = ?';
-      whereArgs = [mapel];
+      where = 'mapel=?';
+      args = [mapel];
     }
-
-    final result = await database.query(
-      'soal',
-      where: where,
-      whereArgs: whereArgs,
-      orderBy: 'kelas ASC, mapel ASC, created_at DESC',
-    );
-    return result.map((e) => SoalModel.fromMap(e)).toList();
+    final r = await d.query('soal',
+        where: where,
+        whereArgs: args,
+        orderBy: 'kelas ASC, mapel ASC, created_at DESC');
+    return r.map(SoalModel.fromMap).toList();
   }
 
   Future<List<SoalModel>> getSoalForQuiz(
       String kelas, String mapel, int jumlah, bool acak) async {
-    final database = await db;
-    final result = await database.query(
-      'soal',
-      where: 'kelas = ? AND mapel = ?',
-      whereArgs: [kelas, mapel],
-      orderBy: acak ? 'RANDOM()' : 'created_at ASC',
-      limit: jumlah,
-    );
-    return result.map((e) => SoalModel.fromMap(e)).toList();
+    final d = await db;
+    final r = await d.query('soal',
+        where: 'kelas=? AND mapel=?',
+        whereArgs: [kelas, mapel],
+        orderBy: acak ? 'RANDOM()' : 'created_at ASC',
+        limit: jumlah);
+    return r.map(SoalModel.fromMap).toList();
   }
 
-  Future<void> addSoal(SoalModel soal) async {
-    final database = await db;
-    await database.insert('soal', soal.toMap());
-  }
+  Future<void> addSoal(SoalModel s) async =>
+      (await db).insert('soal', s.toMap());
+  Future<void> updateSoal(SoalModel s) async =>
+      (await db).update('soal', s.toMap(), where: 'id=?', whereArgs: [s.id]);
+  Future<void> deleteSoal(String id) async =>
+      (await db).delete('soal', where: 'id=?', whereArgs: [id]);
 
-  Future<void> updateSoal(SoalModel soal) async {
-    final database = await db;
-    await database
-        .update('soal', soal.toMap(), where: 'id = ?', whereArgs: [soal.id]);
-  }
-
-  Future<void> deleteSoal(String id) async {
-    final database = await db;
-    await database.delete('soal', where: 'id = ?', whereArgs: [id]);
-  }
-
-  // ===== ATURAN METHODS =====
+  // ══ ATURAN ══
   Future<List<AturanModel>> getAllAturan() async {
-    final database = await db;
-    final result =
-        await database.query('aturan', orderBy: 'kelas ASC, mapel ASC');
-    return result.map((e) => AturanModel.fromMap(e)).toList();
+    final d = await db;
+    final r = await d.query('aturan', orderBy: 'kelas ASC, mapel ASC');
+    return r.map(AturanModel.fromMap).toList();
   }
 
   Future<AturanModel?> getAturan(String kelas, String mapel) async {
-    final database = await db;
-    final result = await database.query(
-      'aturan',
-      where: 'kelas = ? AND mapel = ?',
-      whereArgs: [kelas, mapel],
-    );
-    if (result.isEmpty) return null;
-    return AturanModel.fromMap(result.first);
+    final d = await db;
+    final r = await d.query('aturan',
+        where: 'kelas=? AND mapel=?', whereArgs: [kelas, mapel]);
+    return r.isEmpty ? null : AturanModel.fromMap(r.first);
   }
 
-  Future<void> upsertAturan(AturanModel aturan) async {
-    final database = await db;
-    await database.insert(
-      'aturan',
-      aturan.toMap(),
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
-  }
+  Future<void> upsertAturan(AturanModel a) async =>
+      (await db).insert('aturan', a.toMap(),
+          conflictAlgorithm: ConflictAlgorithm.replace);
 
-  Future<void> deleteAturan(String id) async {
-    final database = await db;
-    await database.delete('aturan', where: 'id = ?', whereArgs: [id]);
-  }
-
-  // ===== HASIL METHODS =====
+  // ══ HASIL ══
   Future<void> saveHasil(HasilModel hasil) async {
-    final database = await db;
-    await database.insert('hasil', hasil.toMap());
-    for (var detail in hasil.detailJawaban) {
-      await database.insert('detail_jawaban', detail.toMap(hasil.id));
+    final d = await db;
+    await d.insert('hasil', hasil.toMap());
+    for (final detail in hasil.detailJawaban) {
+      await d.insert('detail_jawaban', detail.toMap(hasil.id));
     }
   }
 
   Future<List<HasilModel>> getHasilBySiswa(String siswaId) async {
-    final database = await db;
-    final hasilList = await database.query(
-      'hasil',
-      where: 'siswa_id = ?',
-      whereArgs: [siswaId],
-      orderBy: 'selesai_at DESC',
-    );
-    List<HasilModel> result = [];
-    for (var h in hasilList) {
-      final detail = await _getDetailJawaban(h['id'] as String);
-      result.add(HasilModel.fromMap(h, detail));
+    final d = await db;
+    final rows = await d.query('hasil',
+        where: 'siswa_id=?', whereArgs: [siswaId], orderBy: 'selesai_at DESC');
+    final List<HasilModel> result = [];
+    for (final h in rows) {
+      final det = await _getDetail(h['id'] as String);
+      result.add(HasilModel.fromMap(h, det));
     }
     return result;
   }
 
   Future<List<HasilModel>> getAllHasil({String? kelas, String? mapel}) async {
-    final database = await db;
+    final d = await db;
     String? where;
-    List<String>? whereArgs;
-
+    List<String>? args;
     if (kelas != null && mapel != null) {
-      where = 'siswa_kelas = ? AND mapel = ?';
-      whereArgs = [kelas, mapel];
+      where = 'siswa_kelas=? AND mapel=?';
+      args = [kelas, mapel];
     } else if (kelas != null) {
-      where = 'siswa_kelas = ?';
-      whereArgs = [kelas];
+      where = 'siswa_kelas=?';
+      args = [kelas];
     } else if (mapel != null) {
-      where = 'mapel = ?';
-      whereArgs = [mapel];
+      where = 'mapel=?';
+      args = [mapel];
     }
-
-    final hasilList = await database.query(
-      'hasil',
-      where: where,
-      whereArgs: whereArgs,
-      orderBy: 'selesai_at DESC',
-    );
-
-    List<HasilModel> result = [];
-    for (var h in hasilList) {
-      final detail = await _getDetailJawaban(h['id'] as String);
-      result.add(HasilModel.fromMap(h, detail));
+    final rows = await d.query('hasil',
+        where: where, whereArgs: args, orderBy: 'selesai_at DESC');
+    final List<HasilModel> result = [];
+    for (final h in rows) {
+      final det = await _getDetail(h['id'] as String);
+      result.add(HasilModel.fromMap(h, det));
     }
     return result;
   }
 
-  Future<List<DetailJawaban>> _getDetailJawaban(String hasilId) async {
-    final database = await db;
-    final result = await database.query(
-      'detail_jawaban',
-      where: 'hasil_id = ?',
-      whereArgs: [hasilId],
-    );
-    return result.map((e) => DetailJawaban.fromMap(e)).toList();
-  }
-
-  Future<HasilModel?> getHasilById(String id) async {
-    final database = await db;
-    final result =
-        await database.query('hasil', where: 'id = ?', whereArgs: [id]);
-    if (result.isEmpty) return null;
-    final detail = await _getDetailJawaban(id);
-    return HasilModel.fromMap(result.first, detail);
+  Future<List<DetailJawaban>> _getDetail(String hasilId) async {
+    final d = await db;
+    final r = await d
+        .query('detail_jawaban', where: 'hasil_id=?', whereArgs: [hasilId]);
+    return r.map(DetailJawaban.fromMap).toList();
   }
 }

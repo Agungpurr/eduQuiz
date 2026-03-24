@@ -76,16 +76,23 @@ class _GuruDashboardState extends State<GuruDashboard> {
                                 const CircleAvatar(
                                   radius: 28,
                                   backgroundColor: Colors.white24,
-                                  child: Icon(Icons.person, color: Colors.white, size: 30),
+                                  child: Icon(Icons.person,
+                                      color: Colors.white, size: 30),
                                 ),
                                 const SizedBox(width: 12),
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const Text('Selamat Datang,', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                                    const Text('Selamat Datang,',
+                                        style: TextStyle(
+                                            color: Colors.white70,
+                                            fontSize: 13)),
                                     Text(
                                       auth.currentUser?.nama ?? 'Guru',
-                                      style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                                      style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.bold),
                                     ),
                                   ],
                                 ),
@@ -93,12 +100,17 @@ class _GuruDashboardState extends State<GuruDashboard> {
                             ),
                             IconButton(
                               onPressed: () => _confirmLogout(context),
-                              icon: const Icon(Icons.logout, color: Colors.white),
+                              icon:
+                                  const Icon(Icons.logout, color: Colors.white),
                             ),
                           ],
                         ),
                         const SizedBox(height: 16),
-                        const Text('Dashboard Guru', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)),
+                        const Text('Dashboard Guru',
+                            style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 22,
+                                fontWeight: FontWeight.bold)),
                       ],
                     ),
                   ),
@@ -115,15 +127,32 @@ class _GuruDashboardState extends State<GuruDashboard> {
                   // Stats row
                   Row(
                     children: [
-                      Expanded(child: _StatCard(label: 'Total Siswa', value: '$_totalSiswa', icon: Icons.people, color: const Color(0xFF4CAF50))),
+                      Expanded(
+                          child: _StatCard(
+                              label: 'Total Siswa',
+                              value: '$_totalSiswa',
+                              icon: Icons.people,
+                              color: const Color(0xFF4CAF50))),
                       const SizedBox(width: 12),
-                      Expanded(child: _StatCard(label: 'Total Soal', value: '$_totalSoal', icon: Icons.quiz, color: const Color(0xFF2196F3))),
+                      Expanded(
+                          child: _StatCard(
+                              label: 'Total Soal',
+                              value: '$_totalSoal',
+                              icon: Icons.quiz,
+                              color: const Color(0xFF2196F3))),
                       const SizedBox(width: 12),
-                      Expanded(child: _StatCard(label: 'Hasil Quiz', value: '$_totalHasil', icon: Icons.assignment_turned_in, color: const Color(0xFFFF9800))),
+                      Expanded(
+                          child: _StatCard(
+                              label: 'Hasil Quiz',
+                              value: '$_totalHasil',
+                              icon: Icons.assignment_turned_in,
+                              color: const Color(0xFFFF9800))),
                     ],
                   ),
                   const SizedBox(height: 24),
-                  const Text('Menu Guru', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  const Text('Menu Guru',
+                      style:
+                          TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 12),
                   GridView.count(
                     shrinkWrap: true,
@@ -137,29 +166,57 @@ class _GuruDashboardState extends State<GuruDashboard> {
                         title: 'Data Siswa',
                         subtitle: 'Kelola akun siswa',
                         icon: Icons.people,
-                        colors: [const Color(0xFF43A047), const Color(0xFF66BB6A)],
-                        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SiswaManagementScreen())).then((_) => _loadStats()),
+                        colors: [
+                          const Color(0xFF43A047),
+                          const Color(0xFF66BB6A)
+                        ],
+                        onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (_) =>
+                                        const SiswaManagementScreen()))
+                            .then((_) => _loadStats()),
                       ),
                       _MenuCard(
                         title: 'Bank Soal',
                         subtitle: 'Kelola soal quiz',
                         icon: Icons.quiz,
-                        colors: [const Color(0xFF1E88E5), const Color(0xFF42A5F5)],
-                        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SoalManagementScreen())).then((_) => _loadStats()),
+                        colors: [
+                          const Color(0xFF1E88E5),
+                          const Color(0xFF42A5F5)
+                        ],
+                        onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (_) =>
+                                        const SoalManagementScreen()))
+                            .then((_) => _loadStats()),
                       ),
                       _MenuCard(
                         title: 'Aturan Quiz',
                         subtitle: 'Pengaturan quiz',
                         icon: Icons.settings,
-                        colors: [const Color(0xFF8E24AA), const Color(0xFFAB47BC)],
-                        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AturanScreen())),
+                        colors: [
+                          const Color(0xFF8E24AA),
+                          const Color(0xFFAB47BC)
+                        ],
+                        onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (_) => const AturanScreen())),
                       ),
                       _MenuCard(
                         title: 'Hasil Siswa',
                         subtitle: 'Lihat & download',
                         icon: Icons.bar_chart,
-                        colors: [const Color(0xFFF4511E), const Color(0xFFFF7043)],
-                        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const HasilGuruScreen())),
+                        colors: [
+                          const Color(0xFFF4511E),
+                          const Color(0xFFFF7043)
+                        ],
+                        onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (_) => const HasilGuruScreen())),
                       ),
                     ],
                   ),
@@ -179,7 +236,8 @@ class _GuruDashboardState extends State<GuruDashboard> {
         title: const Text('Keluar'),
         content: const Text('Apakah kamu yakin ingin keluar?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Batal')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx), child: const Text('Batal')),
           ElevatedButton(
             onPressed: () {
               Navigator.pop(ctx);
@@ -200,7 +258,11 @@ class _StatCard extends StatelessWidget {
   final IconData icon;
   final Color color;
 
-  const _StatCard({required this.label, required this.value, required this.icon, required this.color});
+  const _StatCard(
+      {required this.label,
+      required this.value,
+      required this.icon,
+      required this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -209,14 +271,23 @@ class _StatCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [BoxShadow(color: color.withOpacity(0.2), blurRadius: 8, offset: const Offset(0, 4))],
+        boxShadow: [
+          BoxShadow(
+              color: color.withOpacity(0.2),
+              blurRadius: 8,
+              offset: const Offset(0, 4))
+        ],
       ),
       child: Column(
         children: [
           Icon(icon, color: color, size: 28),
           const SizedBox(height: 6),
-          Text(value, style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: color)),
-          Text(label, style: const TextStyle(fontSize: 11, color: Colors.grey), textAlign: TextAlign.center),
+          Text(value,
+              style: TextStyle(
+                  fontSize: 22, fontWeight: FontWeight.bold, color: color)),
+          Text(label,
+              style: const TextStyle(fontSize: 11, color: Colors.grey),
+              textAlign: TextAlign.center),
         ],
       ),
     );
@@ -249,14 +320,20 @@ class _MenuCard extends StatelessWidget {
         children: [
           Container(
             padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(12)),
+            decoration: BoxDecoration(
+                color: Colors.white24, borderRadius: BorderRadius.circular(12)),
             child: Icon(icon, color: Colors.white, size: 28),
           ),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold)),
-              Text(subtitle, style: const TextStyle(color: Colors.white70, fontSize: 11)),
+              Text(title,
+                  style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold)),
+              Text(subtitle,
+                  style: const TextStyle(color: Colors.white70, fontSize: 11)),
             ],
           ),
         ],
